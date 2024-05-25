@@ -1,0 +1,93 @@
+<html>
+    <head>
+        <title>Verlet Softbody and Cloth Simulation</title>
+        <style>
+            * { padding: 0; margin: 0; }
+            canvas { background: #eee; display: block; margin: 20px auto; }
+        </style>
+    </head>
+
+    <body>
+
+        <canvas id="canvas" oncontextmenu="return false;" width="1280px" height="720px" style="border: solid 1px black"></canvas>
+        <script src="Playground.js"></script>
+        <script src="Simulation.js"></script>
+        <script src="Vector2.js"></script>
+        <script src="DrawUtils.js"></script>
+        <script src="MassPoint.js"></script>
+        <script src="Constraint.js"></script>
+
+
+        <script>
+            var canvas = document.getElementById("canvas");
+	        var ctx = canvas.getContext("2d");
+
+            let lastTime = performance.now();
+            let currentTime = 0;
+            let deltaTime = 0;
+
+            let playground = new Playground();
+            let mouseHold = false;
+            let mouseHoldButton = 0;
+
+            mainLoop();
+	
+            function updatePlayground(dt){
+                clear();
+                playground.update(deltaTime);
+                playground.draw();
+            }
+            
+            function mainLoop(){
+                window.requestAnimationFrame(mainLoop);
+                if(mouseHold){
+                    playground.onMouseHold(mouseHoldButton);
+                }
+
+
+                // Measuring the time it took to perform one update iteration
+                currentTime = performance.now()
+                deltaTime = (currentTime - lastTime) / 1000;	
+                //Update Simulation
+                updatePlayground(deltaTime);
+                
+                lastTime = currentTime;
+            }
+
+            // Getting the mousepos relative to the canvas
+            function getMousePos(canvas, evt) {
+                var rect = canvas.getBoundingClientRect();
+                return {
+                    x: evt.clientX - rect.left,
+                    y: evt.clientY - rect.top
+                };
+            }	
+
+            function clear(){
+                ctx.fillStyle = "white";
+                ctx.fillRect(0,0,canvas.width,canvas.height);	
+            }
+
+            canvas.addEventListener('mousemove', function(evt) {
+                let mouse = getMousePos(canvas, evt);
+                playground.onMouseMove(new Vector2(mouse.x, mouse.y));
+            }, false);
+
+            canvas.addEventListener('mousedown', function(evt) {
+                let mouse = getMousePos(canvas, evt);
+                mouseHold = true;
+                mouseHoldButton = evt.button;
+                playground.onMouseDown(evt.button);
+            }, false);
+
+            canvas.addEventListener('mouseup', function(evt) {
+                let mouse = getMousePos(canvas, evt);
+                mouseHold = false;
+                mouseHoldButton = 0;
+                playground.onMouseUp(evt.button);
+            }, false);
+        </script>
+
+    </body>
+
+</html>
